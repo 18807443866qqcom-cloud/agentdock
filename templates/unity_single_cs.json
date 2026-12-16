@@ -1,0 +1,21 @@
+{
+  "id": "unity_single_cs",
+  "name": "Unity 单文件 C# 模块（通用）",
+  "kind": "single_cs",
+  "reserved": false,
+  "description": "按需求新增单个纯 C# 文件（不依赖 UnityEngine），通过本地编译校验；可作为后续补丁模式的基础模板。",
+  "keywords": ["单文件", "新增文件", "c#", "cs文件", "脚本文件", "工具类", "工具函数", "unity脚本", "辅助类"],
+  "synonyms": {"unity": ["c#"], "脚本": ["c#"]},
+  "defaults": {
+    "role": "feature_crud",
+    "namespace": "PhantomWayfarer",
+    "class_name": "GeneratedModule",
+    "target_file": "Assets/Scripts/V3/GeneratedModule.cs",
+    "workspace": "experiments/m1/isolated_project",
+    "verify": ["compile"],
+    "report": ""
+  },
+  "context": "项目：诡道行者（Unity 2022.3.62f2c1，命名空间 PhantomWayfarer，脚本位于 Assets/Scripts/，C# 9）。本模板只新增单个纯 C# 文件，不依赖 UnityEngine、不修改已有脚本。",
+  "spec_file": "specs/single_cs.md",
+  "fix_rounds": 1
+}

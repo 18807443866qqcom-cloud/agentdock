@@ -1,0 +1,129 @@
+{
+  "fingerprint": "da246a3ce920385dc5b7fd7b7e2c79ef26868862452afc5aa09ab2eec9112b08",
+  "start": "2026-12-15T22:28:12.375+09:00",
+  "attempts": [
+    {
+      "agent": "dsh",
+      "start": "2026-12-15T22:28:12.949+09:00",
+      "end": "2026-12-15T22:28:17.891+09:00",
+      "seconds": 4.942,
+      "code": 0,
+      "ok": true,
+      "input": 2235,
+      "cached": 0,
+      "output": 421,
+      "reasoning": null,
+      "kind": "pass",
+      "prompt_sha256": "ff13ab55cbc0df4003ab7243170e3bed1a0e7e793dcfab98e753676edfef6032",
+      "task": "items",
+      "attempt": 1
+    },
+    {
+      "agent": "codebuddy",
+      "start": "2026-12-15T22:28:12.382+09:00",
+      "end": "2026-12-15T22:28:29.690+09:00",
+      "seconds": 17.308,
+      "code": 0,
+      "ok": true,
+      "input": 7072,
+      "cached": 0,
+      "output": 505,
+      "reasoning": null,
+      "kind": "pass",
+      "prompt_sha256": "0a2b1f6aa0108f1a84fa3903face3b5b84bdb0692cf610cd8da259aab36bea4a",
+      "task": "boundary",
+      "attempt": 1
+    },
+    {
+      "agent": "codex",
+      "start": "2026-12-15T22:28:12.378+09:00",
+      "end": "2026-12-15T22:28:51.444+09:00",
+      "seconds": 39.066,
+      "code": 0,
+      "ok": true,
+      "input": 13258,
+      "cached": 9600,
+      "output": 467,
+      "reasoning": 360,
+      "kind": "pass",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "prompt_sha256": "dc232f95e670e7d46fd2abd16534d02948e378174053e47c9cc9775b4a287bb9",
+      "task": "best",
+      "attempt": 1
+    }
+  ],
+  "jobs": {
+    "best": {
+      "status": "done",
+      "index": 0,
+      "tries": 1,
+      "failures": 0,
+      "sha256": "f97fe374e790196c22b89cb2f43a9620c16c4b8a3ffd2a126dc0be17fd5f25b2"
+    },
+    "items": {
+      "status": "done",
+      "index": 0,
+      "tries": 1,
+      "failures": 0,
+      "sha256": "87e63b5abc1d8c7b64fc5f3de00951e7371c8465b3e99e86085caee27a9bbd9f"
+    },
+    "boundary": {
+      "status": "done",
+      "index": 0,
+      "tries": 1,
+      "failures": 0,
+      "sha256": "7d94baa7538fddee66351b9cce11b18eff61e8a367d6e6f4ffd947aad55c227d"
+    },
+    "accept": {
+      "status": "done",
+      "index": 0,
+      "tries": 0,
+      "failures": 0,
+      "sha256": "ca802a2a6d40e7991cd793d867915e65dadd09060dfffae58e1876598c2be36d"
+    },
+    "delivery": {
+      "status": "done",
+      "index": 0,
+      "tries": 0,
+      "failures": 0,
+      "sha256": "b59467c68ca4a81c0770f2dfdcbff6035897c4473ee6af4ef77469b53c435433"
+    }
+  },
+  "disabled": [],
+  "elapsed": 39.107,
+  "end": "2026-12-15T22:28:51.482+09:00",
+  "summary": {
+    "dsh": {
+      "calls": 1,
+      "ok": 1,
+      "seconds": 4.942,
+      "input": 2235,
+      "cached": 0,
+      "output": 421,
+      "reasoning": null,
+      "total": 2656
+    },
+    "codebuddy": {
+      "calls": 1,
+      "ok": 1,
+      "seconds": 17.308,
+      "input": 7072,
+      "cached": 0,
+      "output": 505,
+      "reasoning": null,
+      "total": 7577
+    },
+    "codex": {
+      "calls": 1,
+      "ok": 1,
+      "seconds": 39.066,
+      "input": 13258,
+      "cached": 9600,
+      "output": 467,
+      "reasoning": 360,
+      "total": 13725
+    }
+  },
+  "replay": false
+}

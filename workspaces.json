@@ -1,0 +1,18 @@
+{
+  "root": "<AGENT_WORKSPACES>",
+  "agents": {
+    "dsh": "DSH",
+    "codebuddy": "CodeBuddy",
+    "codex": "Codex",
+    "shared": "Shared"
+  },
+  "deliverables_dir": "成果",
+  "temp_dir": "临时",
+  "cleanup_rule": "非成果文件（临时脚本、中间产物、草稿、日志、下载包、缓存）只能放在各自工作空间的 临时 目录；任务交付前必须删除全部非成果文件（含空目录），只保留 成果 目录内的最终交付物。",
+  "forbidden": [
+    "不在桌面根目录/用户目录/AgentDock 工程/随机位置散放文件",
+    "不删除用户其他文件",
+    "不动原工程、已发布产物与其它受保护目录",
+    "Codex/Gemini 保持禁用"
+  ]
+}

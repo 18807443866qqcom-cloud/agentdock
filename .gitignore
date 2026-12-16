@@ -1,0 +1,17 @@
+.venv*/
+__pycache__/
+*.pyc
+*.pyo
+runs/*
+!runs/.gitkeep
+experiments/*
+!experiments/.gitkeep
+*.db
+*.exe
+*.png
+*.lock
+*.log
+*.tmp
+*.zip
+.DS_Store
+Thumbs.db

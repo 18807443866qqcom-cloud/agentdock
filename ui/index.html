@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentDock Studio</title>
+<style>
+:root{
+  --bg:#08090a; --panel:#0f1011; --panel-2:#141517; --panel-3:#1a1c1f;
+  --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.12);
+  --text:#e9edf2; --muted:#8b919c; --faint:#5d6470;
+  --accent:#6fe7c3; --accent-ink:#06231b; --blue:#7eb1ff; --purple:#c3a4ff;
+  --amber:#f2b96b; --danger:#f47c88; --ok:#67d9b5;
+  --radius:14px; --mono:"JetBrains Mono","Cascadia Code","SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--text); background:var(--bg); overflow:hidden;
+  font:13.5px/1.55 "Inter","Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);border-radius:99px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.16);border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ambient glows (Raycast-ish, very restrained) */
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 420px at 78% -8%, rgba(76,139,255,.10), transparent 62%),
+    radial-gradient(760px 460px at 12% 108%, rgba(111,231,195,.07), transparent 60%);
+}
+.app{position:relative;z-index:1;display:grid;grid-template-rows:52px 1fr;height:100%}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);
+  background:rgba(8,9,10,.78);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(135deg,#6fe7c3,#4c8bff 60%,#c3a4ff);color:#04110d;font-weight:800;font-size:13px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12) inset, 0 6px 18px rgba(76,139,255,.25)}
+.brand-name{font-weight:620;letter-spacing:-.01em;font-size:14px;white-space:nowrap}
+.brand-sub{color:var(--faint);font-size:11.5px;margin-left:6px;white-space:nowrap}
+.top-meta{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12px;white-space:nowrap}
+.pill b{color:var(--text);font-weight:560}
+.pill.accent{border-color:rgba(111,231,195,.32);color:#bdf5e4;background:rgba(111,231,195,.07)}
+.pill.danger{border-color:rgba(244,124,136,.32);color:#ffc7cd;background:rgba(244,124,136,.08)}
+.dot{width:6px;height:6px;border-radius:99px;background:var(--faint);flex:none}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(103,217,181,.7)}
+.dot.warn{background:var(--amber);box-shadow:0 0 8px rgba(242,185,107,.6)}
+.dot.bad{background:var(--danger);box-shadow:0 0 8px rgba(244,124,136,.6)}
+.dot.live{background:var(--accent);box-shadow:0 0 10px rgba(111,231,195,.8);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:272px 1fr;min-height:0}
+.sidebar{border-right:1px solid var(--line);background:rgba(12,13,14,.72);display:flex;flex-direction:column;min-height:0;padding:16px 12px 12px}
+.side-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 8px;margin:4px 0 8px;font-weight:600}
+.new-btn{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(111,231,195,.28);
+  background:linear-gradient(180deg,rgba(111,231,195,.14),rgba(111,231,195,.06));color:#d6fff3;font-weight:560;margin-bottom:14px}
+.new-btn:hover{border-color:rgba(111,231,195,.5);background:linear-gradient(180deg,rgba(111,231,195,.2),rgba(111,231,195,.08))}
+.hist{flex:1;min-height:0;overflow:auto;padding-right:2px}
+.run-item{width:100%;display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid transparent;background:transparent;
+  padding:9px 10px;border-radius:10px;margin-bottom:2px;position:relative}
+.run-item:hover{background:rgba(255,255,255,.04)}
+.run-item.active{background:rgba(255,255,255,.055);border-color:var(--line-2)}
+.run-item .rt{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run-item .rs{display:flex;align-items:center;gap:6px;color:var(--faint);font-size:11px;padding-left:13px}
+.run-item .rn{color:var(--faint);font-family:var(--mono);font-size:10.5px;padding-left:13px}
+.run-item .again{position:absolute;right:8px;top:7px;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--line-2);
+  background:var(--panel-2);color:var(--muted);font-size:11px;display:none}
+.run-item:hover .again{display:inline-flex;align-items:center}
+.run-item .again:hover{color:#d6fff3;border-color:rgba(111,231,195,.4)}
+.side-foot{margin-top:10px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.side-foot .row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);padding:2px 0}
+.side-foot .row b{color:var(--text);font-weight:560}
+
+/* ---------- main ---------- */
+.main{overflow:auto;padding:22px 26px 40px;min-width:0}
+.wrap{max-width:1220px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.012));border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px 18px}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card-h h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.01em}
+.card-h .hint{color:var(--faint);font-size:11.5px;margin-left:auto;white-space:nowrap}
+
+/* hero composer */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-1px -1px auto -1px;height:120px;pointer-events:none;
+  background:radial-gradient(520px 120px at 20% 0%,rgba(111,231,195,.10),transparent 70%)}
+.hero-kicker{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:8px}
+.hero-kicker .tag{font-family:var(--mono);font-size:10.5px;color:var(--accent);border:1px solid rgba(111,231,195,.25);
+  padding:1px 7px;border-radius:99px;background:rgba(111,231,195,.06)}
+textarea.req{width:100%;min-height:92px;max-height:220px;resize:vertical;border-radius:12px;border:1px solid var(--line-2);
+  background:rgba(0,0,0,.34);padding:13px 14px;line-height:1.65;font-size:14px;outline:none;transition:border-color .15s, box-shadow .15s}
+textarea.req::placeholder{color:#535a66}
+textarea.req:focus{border-color:rgba(111,231,195,.45);box-shadow:0 0 0 3px rgba(111,231,195,.08)}
+.composer-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.ctl{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--muted);font-size:12.5px}
+select.ctl{appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 14px) 14px,calc(100% - 9px) 14px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;max-width:320px}
+.ctl option{background:#141517;color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 16px;border-radius:10px;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--text);font-weight:540;font-size:13px;transition:.15s}
+.btn:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.18)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#8ff0d4,#5cd9b5);color:#04211a;border-color:rgba(111,231,195,.55);
+  box-shadow:0 8px 26px rgba(111,231,195,.16), inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.primary:hover{filter:brightness(1.06);background:linear-gradient(180deg,#9bf4dc,#63dfbd)}
+.btn.danger{color:#ffc7cd;border-color:rgba(244,124,136,.32);background:rgba(244,124,136,.07)}
+.btn.danger:hover{background:rgba(244,124,136,.14)}
+.btn.ghost{background:transparent}
+.spacer{flex:1}
+.kbd{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.02em}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quick button{height:26px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:11.5px}
+.quick button:hover{color:var(--text);border-color:var(--line-2);background:rgba(255,255,255,.04)}
+
+/* preview */
+.preview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kv{border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.2);padding:9px 11px;min-width:0}
+.kv .k{font-size:10.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.kv .v{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv .v.mono{font-family:var(--mono);font-size:11.5px}
+.preview-plan{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.route-line{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.agent-chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);font-size:11px;color:var(--text)}
+.agent-chip.dsh{border-color:rgba(111,231,195,.3);color:#c8f7ea;background:rgba(111,231,195,.07)}
+.agent-chip.codebuddy{border-color:rgba(195,164,255,.3);color:#e2d6ff;background:rgba(195,164,255,.07)}
+.agent-chip.codex{border-color:rgba(126,177,255,.3);color:#d4e5ff;background:rgba(126,177,255,.07)}
+.agent-chip.off{opacity:.45;text-decoration:line-through}
+.notice{border:1px solid rgba(242,185,107,.3);background:rgba(242,185,107,.07);color:#ffdfb3;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-top:10px}
+.notice.bad{border-color:rgba(244,124,136,.32);background:rgba(244,124,136,.07);color:#ffc7cd}
+.w-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.w-row{display:grid;grid-template-columns:170px 62px minmax(120px,1fr) minmax(120px,200px) minmax(100px,auto);gap:10px;align-items:center;
+  padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.2);font-size:12px}
+.w-row .w-id{font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-row .w-kind{color:var(--muted);font-size:11.5px}
+.w-row .w-title{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-row .w-target{color:var(--faint);font-family:var(--mono);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-row .w-route{white-space:nowrap}
+@media (max-width:1180px){.w-row{grid-template-columns:1fr;gap:3px}}
+
+/* pipeline */
+.pipe{display:flex;align-items:center;gap:0;overflow-x:auto;padding:4px 0 2px}
+.step{display:flex;align-items:center;gap:8px;flex:none}
+.step .num{width:22px;height:22px;border-radius:99px;display:grid;place-items:center;border:1px solid var(--line-2);
+  color:var(--faint);font-size:10.5px;font-family:var(--mono);background:rgba(0,0,0,.25);transition:.2s}
+.step .lbl{font-size:12px;color:var(--faint);white-space:nowrap;transition:.2s}
+.step .bar{width:26px;height:1px;background:var(--line-2);margin:0 8px;flex:none}
+.step:last-child .bar{display:none}
+.step.done .num{border-color:rgba(103,217,181,.45);color:#bdf4e5;background:rgba(103,217,181,.1)}
+.step.done .lbl{color:#c9d0d9}
+.step.active .num{border-color:rgba(111,231,195,.75);color:#06231b;background:var(--accent);box-shadow:0 0 0 4px rgba(111,231,195,.12);animation:pulse 1.8s infinite}
+.step.active .lbl{color:#eafff8;font-weight:600}
+.step.err .num{border-color:rgba(244,124,136,.7);color:#2a070b;background:var(--danger)}
+.step.err .lbl{color:#ffc7cd}
+
+/* status grid */
+.grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+.agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.agent{border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2);padding:11px 12px;position:relative;overflow:hidden;min-height:96px}
+.agent .a-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.agent .a-ico{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.agent[data-agent="dsh"] .a-ico{background:rgba(111,231,195,.14);color:#8ff0d4;border:1px solid rgba(111,231,195,.3)}
+.agent[data-agent="codebuddy"] .a-ico{background:rgba(195,164,255,.14);color:#d9c6ff;border:1px solid rgba(195,164,255,.3)}
+.agent[data-agent="codex"] .a-ico{background:rgba(126,177,255,.12);color:#b9d4ff;border:1px solid rgba(126,177,255,.28)}
+.agent[data-agent="gemini"] .a-ico{background:rgba(255,255,255,.06);color:#9aa3af;border:1px solid var(--line)}
+.agent .a-name{font-weight:580;font-size:12.5px}
+.agent .a-role{color:var(--faint);font-size:10.5px;margin-left:auto;font-family:var(--mono)}
+.agent .a-state{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.agent .a-sub{font-size:11px;color:var(--faint);margin-top:6px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent.running{border-color:rgba(111,231,195,.35);box-shadow:0 0 0 1px rgba(111,231,195,.08) inset}
+.agent.ok{border-color:rgba(103,217,181,.25)}
+.agent.fail{border-color:rgba(244,124,136,.35)}
+.agent.disabled{opacity:.62}
+/* two motion sets for Studio cards: idle = slow aurora drift + soft breathing; working = fast energy scan + glow pulse */
+.agent::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;opacity:.4;
+  background:radial-gradient(130px 54px at 92% 0%,rgba(124,58,237,.24),transparent 70%);
+  animation:idleAurora 6.5s ease-in-out infinite}
+.agent.running::after{opacity:1;
+  background:linear-gradient(105deg,transparent 30%,rgba(124,58,237,.24) 46%,rgba(236,72,153,.26) 53%,transparent 70%);
+  background-size:220% 100%;animation:workScan 1.15s linear infinite}
+.agent.running{border-color:rgba(124,58,237,.46);animation:workPulse 1.4s ease-in-out infinite alternate}
+.agent.disabled::after{display:none}
+@keyframes idleAurora{0%,100%{transform:translate(0,0);opacity:.32}50%{transform:translate(-14px,7px);opacity:.72}}
+@keyframes workScan{from{background-position:170% 0}to{background-position:-70% 0}}
+@keyframes workPulse{from{box-shadow:0 0 0 1px rgba(124,58,237,.12)}to{box-shadow:0 0 22px rgba(124,58,237,.32)}}
+@media (prefers-reduced-motion: reduce){.agent,.agent::after{animation:none!important}}
+
+/* budget */
+.meter{margin-bottom:14px}
+.meter .m-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:5px}
+.meter .m-top b{color:var(--text);font-weight:560;font-family:var(--mono);font-size:11.5px}
+.track{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4c8bff,#6fe7c3);transition:width .5s ease}
+.fill.warn{background:linear-gradient(90deg,#f2b96b,#ff8a8a)}
+.budget-rows{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.brow{display:grid;grid-template-columns:78px 1fr 128px;gap:8px;align-items:center;font-size:11.5px;color:var(--muted)}
+.brow .bn{display:flex;align-items:center;gap:6px;color:var(--text)}
+.brow .bv{text-align:right;font-family:var(--mono);font-size:11px;white-space:nowrap}
+.unknown-tag{color:var(--amber);font-size:10.5px}
+
+/* log */
+.logbox{font-family:var(--mono);font-size:11.5px;line-height:1.75;color:#b8c0cc;background:rgba(0,0,0,.36);
+  border:1px solid var(--line);border-radius:10px;padding:12px 14px;height:210px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.logbox .t{color:#5d6470;margin-right:8px}
+.logbox .ok{color:#bdf4e5}
+.logbox .bad{color:#ffc0c7}
+.logbox .warn{color:#ffdfb3}
+
+/* artifacts */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tab{height:28px;padding:0 11px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-family:var(--mono)}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.tab.active{color:#eafff8;background:rgba(111,231,195,.09);border-color:rgba(111,231,195,.28)}
+.codeview{font-family:var(--mono);font-size:11.8px;line-height:1.7;color:#cfd6e2;background:rgba(0,0,0,.38);border:1px solid var(--line);
+  border-radius:10px;padding:13px 15px;max-height:420px;overflow:auto;white-space:pre;tab-size:4}
+.codeview.wrap{white-space:pre-wrap;word-break:break-word;font-family:"Inter","Segoe UI","Microsoft YaHei",sans-serif;font-size:12.5px;line-height:1.8;color:#c6cedb}
+.verdict{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.2);margin-bottom:10px}
+.verdict .vb{height:24px;padding:0 9px;border-radius:7px;display:inline-flex;align-items:center;font-family:var(--mono);font-size:11px;font-weight:600}
+.verdict .vb.pass{background:rgba(103,217,181,.14);color:#9ff3dd;border:1px solid rgba(103,217,181,.3)}
+.verdict .vb.fail{background:rgba(244,124,136,.12);color:#ffc7cd;border:1px solid rgba(244,124,136,.3)}
+.verdict .vs{color:var(--muted);font-size:12px;min-width:0}
+.foot-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* embedded real-time terminal mirrors (read-only) */
+.terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:1080px){.terms{grid-template-columns:1fr}}
+.term{border:1px solid var(--line);border-radius:11px;background:#050607;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.term.live{border-color:rgba(111,231,195,.38);box-shadow:0 0 0 1px rgba(111,231,195,.08), 0 10px 30px rgba(0,0,0,.25)}
+.term-h{display:flex;align-items:center;gap:7px;padding:8px 11px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.025);font-size:12px}
+.term-h b{font-weight:600;font-size:12px;white-space:nowrap}
+.term-sub{margin-left:auto;color:var(--faint);font-family:var(--mono);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68%;text-align:right}
+.term-body{margin:0;padding:10px 12px;height:206px;overflow:auto;font-family:var(--mono);font-size:11px;line-height:1.65;color:#c4ccd8;white-space:pre-wrap;word-break:break-word;background:transparent}
+.term-body .tcmd{color:#7fe9cd}
+.term-body .terr{color:#ffb3ba}
+.empty{color:var(--faint);font-size:12.5px;padding:18px 4px;text-align:center}
+.toast{position:fixed;right:18px;bottom:18px;z-index:10;display:flex;flex-direction:column;gap:8px}
+.toast div{background:rgba(20,22,25,.94);border:1px solid var(--line-2);color:var(--text);padding:9px 12px;border-radius:10px;font-size:12.5px;
+  box-shadow:0 12px 30px rgba(0,0,0,.45);animation:tin .18s ease}
+@keyframes tin{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:1120px){
+  .grid-2{grid-template-columns:1fr}
+  .preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shell{grid-template-columns:230px 1fr}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">◆</div>
+      <span class="brand-name">AgentDock Studio</span>
+      <span class="brand-sub">多 AI 自动化开发引擎 · AG2 路由 · 受管预算</span>
+    </div>
+    <div class="top-meta">
+      <span class="pill" id="pill-mode"><span class="dot ok"></span>策略 <b>—</b></span>
+      <span class="pill" id="pill-codex"><span class="dot"></span>Codex <b>0 次</b></span>
+      <span class="pill" id="pill-gemini"><span class="dot"></span>Gemini <b>禁用</b></span>
+      <span class="pill accent" id="pill-proc"><span class="dot"></span><span>空闲</span></span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <button class="new-btn" id="btn-new">＋ 新建任务</button>
+      <div class="side-title">运行历史</div>
+      <div class="hist" id="hist"></div>
+      <div class="side-foot">
+        <div class="row"><span>工作目录</span><b title="" id="foot-root">workflow-lab</b></div>
+        <div class="row"><span>总调用上限</span><b id="foot-calls">—</b></div>
+        <div class="row"><span>总 Token 上限</span><b id="foot-tokens">—</b></div>
+        <div class="row"><span>Codex 自动调用</span><b style="color:#ffc7cd">禁止</b></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="wrap">
+        <!-- composer -->
+        <section class="card hero">
+          <div class="hero-kicker">
+            <span class="tag">NEW TASK</span>
+            <span>用自然语言描述需求，本地模板先出计划，确认后再执行；全程不启动 Codex / Gemini。</span>
+          </div>
+          <textarea class="req" id="req" placeholder="例如：给酆都大帝增加一个独立的技能冷却计算模块（支持普通/震怒冷却、暂停恢复、边界处理）"></textarea>
+          <div class="composer-row">
+            <span class="ctl">模板
+              <select class="ctl" id="tpl" style="height:28px;border:0;background-color:transparent;padding-left:0">
+                <option value="">自动匹配</option>
+              </select>
+            </span>
+            <button class="btn ghost" id="btn-preview">预览计划</button>
+            <button class="btn primary" id="btn-run">▶ 开始执行</button>
+            <button class="btn danger" id="btn-stop" style="display:none">■ 停止</button>
+            <span class="spacer"></span>
+            <span class="kbd">Ctrl+Enter 预览 · Ctrl+Shift+Enter 执行</span>
+          </div>
+          <div class="quick">
+            <button data-q="给酆都大帝增加一个独立的技能冷却计算模块：新增独立 C# 文件 EmperorSkillCooldown.cs（命名空间 PhantomWayfarer），支持初始/普通/震怒冷却、每帧更新、释放重置、暂停/恢复、状态切换保留冷却进度比例、剩余时间与归一化进度查询，处理零冷却、负 deltaTime、超大 deltaTime 等边界；只新增该文件，不替换现有 Boss 技能系统。">示例 · 酆都大帝技能冷却模块</button>
+            <button data-q="在 Assets/Scripts/V3 下新建一个纯 C# 的单文件工具类 MathUtil.cs，命名空间 PhantomWayfarer，提供 Clamp01 与 MoveTowards 静态方法，无 UnityEngine 依赖。">示例 · 单文件 C# 工具类</button>
+          </div>
+          <div id="preview-slot"></div>
+        </section>
+
+        <!-- pipeline -->
+        <section class="card">
+          <div class="card-h">
+            <h2>执行流水线</h2>
+            <span class="hint" id="run-caption">尚无运行记录</span>
+          </div>
+          <div class="pipe" id="pipe"></div>
+        </section>
+
+        <div class="grid-2">
+          <!-- agents -->
+          <section class="card">
+            <div class="card-h"><h2>Agent 实时状态</h2><span class="hint" id="agents-hint">等待任务</span></div>
+            <div class="agents" id="agents"></div>
+          </section>
+          <!-- budget -->
+          <section class="card">
+            <div class="card-h"><h2>预算与用量</h2><span class="hint" id="budget-hint">预留 → 结算</span></div>
+            <div id="budget"><div class="empty">暂无预算记录</div></div>
+          </section>
+        </div>
+
+        <!-- log -->
+        <section class="card">
+          <div class="card-h"><h2>实时日志</h2><span class="hint">调度器输出 · 仅受管调用</span></div>
+          <div class="logbox" id="log">等待启动…</div>
+        </section>
+
+        <!-- embedded terminals -->
+        <section class="card">
+          <div class="card-h"><h2>实时终端 · 三路 CLI</h2><span class="hint" id="terms-hint">只读镜像真实子进程 stdout / stderr（非模拟）</span></div>
+          <div class="terms" id="terms"></div>
+        </section>
+
+        <!-- result -->
+        <section class="card" id="result-card">
+          <div class="card-h"><h2>验收与交付物</h2><span class="hint" id="result-hint"></span></div>
+          <div id="result-empty" class="empty">运行结束后这里会显示 CodeBuddy 审核结论、生成的代码、diff、测试结果与报告。</div>
+          <div id="result-body" style="display:none">
+            <div class="verdict" id="verdict"></div>
+            <div class="tabs" id="tabs"></div>
+            <div class="codeview" id="fileview"></div>
+            <div class="foot-actions">
+              <button class="btn" id="btn-open">在资源管理器中打开运行目录</button>
+              <button class="btn ghost" id="btn-copy">复制当前文件</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const state = { boot:null, selectedRun:null, preview:null, run:null, log:[], files:{}, activeTab:null, tabRun:null, live:null };
+const TERM_AGENTS = [['dsh','DeepSeek DSH'],['codebuddy','CodeBuddy'],['codex','Codex']];
+const STAGES = [
+  ['match','匹配'],['plan','计划'],['budget','预算'],['route','路由'],['impl','生成'],
+  ['write','写入'],['compile','编译'],['test','测试'],['review','审核'],['report','报告']
+];
+const AGENTS = [
+  {id:'dsh', name:'DeepSeek DSH', glyph:'DS', role:'审核 / 备用'},
+  {id:'codebuddy', name:'CodeBuddy', glyph:'CB', role:'开发'},
+  {id:'codex', name:'Codex', glyph:'CX', role:'已禁用'},
+  {id:'gemini', name:'Gemini / agy', glyph:'GM', role:'已禁用'}
+];
+const CODE_EXT = ['.cs','.html'];
+let pollTimer = null;
+
+function toast(msg){
+  const d=document.createElement('div'); d.textContent=msg; $('#toast').appendChild(d);
+  setTimeout(()=>{ d.style.opacity='0'; d.style.transition='opacity .3s'; setTimeout(()=>d.remove(),320); }, 2600);
+}
+async function api(path, opt){
+  const r = await fetch(path, opt ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(opt)} : {});
+  return r.json();
+}
+function esc(s){ return String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmt(n){ if(n===null||n===undefined) return '—'; return Number(n).toLocaleString('en-US'); }
+function short(s,n){ s=String(s??''); return s.length>n ? s.slice(0,n-1)+'…' : s; }
+function agentLabel(id){ return ({dsh:'DeepSeek',codebuddy:'CodeBuddy',codex:'Codex',gemini:'Gemini'})[id] || id; }
+
+/* ---------- bootstrap ---------- */
+async function bootstrap(){
+  state.boot = await api('/api/bootstrap');
+  const b = state.boot;
+  $('#foot-root').textContent = b.project.split(/[\\/]/).pop();
+  $('#foot-root').title = b.project;
+  $('#foot-calls').textContent = (b.limits.budget.max_total_calls ?? '—') + ' 次';
+  $('#foot-tokens').textContent = fmt(b.limits.budget.max_total_tokens);
+  const rt = b.limits.runtime;
+  $('#pill-mode').querySelector('b').textContent = ({save:'节省 save',balanced:'均衡 balanced',focus:'攻坚 focus',strict:'严格'})[rt.mode] || rt.mode;
+  // templates
+  const sel = $('#tpl');
+  b.templates.forEach(t=>{
+    const o=document.createElement('option'); o.value=t.id; o.textContent=t.name + (t.reserved?'（预留）':'');
+    if(t.reserved) o.disabled=true; sel.appendChild(o);
+  });
+  renderHistory();
+}
+
+function renderHistory(){
+  const b=state.boot; if(!b) return;
+  const hist=$('#hist'); hist.innerHTML='';
+  if(!b.recent.length){ hist.innerHTML='<div class="empty">还没有运行记录</div>'; return; }
+  b.recent.forEach(r=>{
+    const div=document.createElement('div');
+    div.className='run-item'+(state.selectedRun===r.id?' active':'');
+    const dot = r.ok===true?'ok':(r.ok===false?'bad':(r.final?'':'live'));
+    const when = new Date((r.updated||0)*1000).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    div.innerHTML = `<div class="rt"><span class="dot ${dot}"></span>${esc(short(r.title, 26))}</div>
+      <div class="rs">${r.ok===true?'通过':(r.ok===false?'未通过':'未完结')} · ${r.done??'—'}/${r.total??'—'} 阶段 · ${when}</div>
+      <div class="rn">${esc(r.id)}</div>`;
+    div.onclick=()=>{ state.selectedRun=r.id; state.activeTab=null; state.tabRun=null; renderHistory(); refresh(); };
+    if(r.ok===false){
+      const a=document.createElement('button'); a.className='again'; a.textContent='↻ 续跑';
+      a.onclick=(e)=>{ e.stopPropagation(); resumeRun(r.id); };
+      div.appendChild(a);
+    }
+    hist.appendChild(div);
+  });
+}
+
+/* ---------- preview ---------- */
+async function doPreview(){
+  const text=$('#req').value.trim();
+  if(!text){ toast('先写需求再预览'); $('#req').focus(); return; }
+  const tpl=$('#tpl').value;
+  const res=await api('/api/preview',{text, template:tpl});
+  state.preview=res; renderPreview(res);
+}
+function renderPreview(res){
+  const slot=$('#preview-slot');
+  if(!res || !res.ok){ slot.innerHTML=`<div class="notice bad">${esc(res?.error||'预览失败')}</div>`; return; }
+  if(res.decision==='general' || !res.matched && res.decision!=='workflow'){
+    slot.innerHTML=`<div class="notice">分诊结论：<b>不需要 AgentDock</b> —— ${esc(res.triage?.reason||res.match?.reason||'非工程任务')} 这类事情由通用助手直接处理；在这里点执行也会被拒绝。</div>`;
+    return;
+  }
+  if(res.decision==='workflow'){
+    const p=res.plan||{}, tasks=p.tasks||[], routes=res.task_routes||{};
+    const rows=tasks.map(t=>{
+      const rt=(routes[t.id]||[]).map(a=>`<span class="agent-chip ${a}">${esc(agentLabel(a))}</span>`).join(' → ');
+      const kn={code_file:'生成代码',doc:'文档',review:'独立审核'}[t.kind]||t.kind;
+      return `<div class="w-row"><span class="w-id" title="${esc(t.id)}">${esc(short(t.id,22))}</span><span class="w-kind">${kn}</span><span class="w-title" title="${esc(t.title)}">${esc(t.title)}</span><span class="w-target" title="${esc(t.target||'')}">${esc(t.target||'—')}</span><span class="w-route">${rt||'—'}</span></div>`;
+    }).join('');
+    slot.innerHTML=`<div class="preview-plan">
+      <div class="preview-grid">
+        <div class="kv"><div class="k">分诊</div><div class="v">工程任务 → 多任务分流 · ${tasks.length} 个任务</div></div>
+        <div class="kv"><div class="k">隔离工作区</div><div class="v mono" title="${esc(p.workspace||'')}">${esc(p.workspace||'')}</div></div>
+        <div class="kv"><div class="k">策略</div><div class="v">${esc(res.limits.runtime.mode)} · Codex 禁用</div></div>
+        <div class="kv"><div class="k">预算</div><div class="v">调用 ${res.limits.budget.max_total_calls} 次 · ${fmt(res.limits.budget.max_total_tokens)} Token</div></div>
+      </div>
+      <div class="w-list">${rows}</div>
+      ${(p.warnings||[]).map(w=>`<div class="notice">${esc(w)}</div>`).join('')}
+    </div>`;
+    return;
+  }
+  if(res.reserved){
+    slot.innerHTML=`<div class="notice">模板 <b>${esc(res.template_id)}</b> 目前是预留结构，还没有运行器。</div>`;
+    return;
+  }
+  const p=res.plan, rt=res.limits.runtime, bg=res.limits.budget;
+  const impl=(res.routes.impl?.candidates||[]).map(a=>`<span class="agent-chip ${a}">${esc(agentLabel(a))}</span>`).join(' <span style="color:#5d6470">→</span> ');
+  const rev=res.routes.review ? (res.routes.review.candidates||[]).map(a=>`<span class="agent-chip ${a}">${esc(agentLabel(a))}</span>`).join(' <span style="color:#5d6470">→</span> ') : '—';
+  slot.innerHTML=`
+  <div class="preview-plan">
+    <div class="preview-grid">
+      <div class="kv"><div class="k">模板</div><div class="v">${esc(res.match.template_id)} <span style="color:#5d6470">· ${esc(res.match.source||'')}</span></div></div>
+      <div class="kv"><div class="k">目标文件</div><div class="v mono" title="${esc(p.target_file)}">${esc(p.target_file)}</div></div>
+      <div class="kv"><div class="k">隔离工作区</div><div class="v mono" title="${esc(p.workspace)}">${esc(p.workspace)}</div></div>
+      <div class="kv"><div class="k">命名空间 / 类</div><div class="v mono">${esc(p.namespace)} / ${esc(p.class_name)}</div></div>
+    </div>
+    <div class="route-line">实现任务 → ${impl||'—'} &nbsp;&nbsp;<span style="color:#5d6470">|</span>&nbsp;&nbsp; 独立审核 → ${rev} &nbsp;&nbsp;<span style="color:#5d6470">|</span>&nbsp;&nbsp; 策略 <b style="color:#c8f7ea">${esc(rt.mode)}</b> · allow_codex=${rt.allow_codex} · max_codex_calls=${res.limits.codex.max_calls}</div>
+    <div class="route-line">预算：总调用 ${bg.max_total_calls} 次 / 总 Token ${fmt(bg.max_total_tokens)} / DSH ${bg.max_dsh_calls} 次 / CodeBuddy ${bg.max_codebuddy_calls} 次 / 单任务 ${fmt(bg.max_task_tokens)} Token / 修复 ${bg.max_fix_rounds} 次 / 超时 ${bg.max_runtime_minutes} 分钟</div>
+  </div>`;
+}
+
+/* ---------- run control ---------- */
+async function doRun(){
+  const text=$('#req').value.trim();
+  const tpl=$('#tpl').value;
+  if(!text){ toast('先写需求'); $('#req').focus(); return; }
+  const pv=state.preview;
+  const needPreview = !pv || !pv.ok || pv.decision==='general' || pv.plan?.request!==text ||
+    (tpl && pv.decision==='template' && pv.match?.template_id!==tpl);
+  if(needPreview){ await doPreview(); }
+  const p2=state.preview;
+  if(!p2 || p2.ok===false || p2.decision==='general' || p2.reserved){
+    toast('分诊未通过：该任务不交给 AgentDock'); return;
+  }
+  const res=await api('/api/run',{text, template:(tpl && p2.decision==='template')?tpl:''});
+  if(!res.ok){ toast(res.error||'启动失败'); return; }
+  state.selectedRun=null; state.preview=null; state.activeTab=null;
+  toast(p2.decision==='workflow'?'已提交工程计划，正在分发任务…':'已提交，正在调度…'); startPolling();
+}
+async function resumeRun(id){
+  const res=await api('/api/run',{resume_run:id});
+  if(!res.ok){ toast(res.error||'续跑失败'); return; }
+  state.selectedRun=id; state.preview=null; state.activeTab=null;
+  toast('续跑已启动：复用已有产物，只重跑验收/审核'); startPolling();
+}
+async function doStop(){
+  const rid=state.run?.id; if(!rid) return;
+  await api('/api/stop',{run:rid}); toast('已发送停止指令');
+}
+
+/* ---------- state polling ---------- */
+function startPolling(){ if(pollTimer) clearInterval(pollTimer); pollTimer=setInterval(refresh, 900); refresh(); }
+async function refresh(){
+  try{
+    const q = state.selectedRun ? ('?run='+encodeURIComponent(state.selectedRun)) : '';
+    const s = await api('/api/state'+q);
+    state.run = s.run && s.run.id ? s.run : null;
+    state.log = s.log||[];
+    renderProc(s.proc);
+    renderPipeline();
+    renderAgents();
+    renderBudget();
+    renderLog();
+    renderTerms();
+    refreshLive();
+    renderResult();
+    if(!state.selectedRun && !s.proc.alive) renderHistory();
+    if(!state.selectedRun){ renderHistory(); }
+  }catch(e){ /* transient fetch errors ignored */ }
+}
+
+function renderProc(p){
+  const el=$('#pill-proc');
+  if(p.alive){
+    el.className='pill accent';
+    el.innerHTML=`<span class="dot live"></span><span>运行中 · PID ${p.pid}</span>`;
+    $('#btn-stop').style.display='inline-flex';
+    $('#btn-run').disabled=true;
+  }else{
+    el.className='pill'; el.innerHTML=`<span class="dot"></span><span>空闲</span>`;
+    $('#btn-stop').style.display='none'; $('#btn-run').disabled=false;
+  }
+}
+
+function stageState(run){
+  // returns array of 'done'|'active'|'err'|'idle'
+  const out=STAGES.map(()=> 'idle');
+  if(!run) return out;
+  const jobs=run.tasks?.jobs||{};
+  const dock=run.dock||{};
+  const isWf = run.workflow || (run.tasks?.kind==='workflow') || (!('impl' in jobs) && Object.keys(jobs).length>0);
+  if(isWf){
+    const vals=Object.values(jobs); const total=vals.length; const done=vals.filter(j=>j.status==='done').length;
+    out[0]='done'; out[1]='done';
+    out[2]= dock.budget || Object.keys(jobs).length ? 'done' : 'idle';
+    out[3]= Object.keys(jobs).length ? 'done' : 'idle';
+    if(dock.final===true){
+      const okAll = total>0 && done===total;
+      out[4]= okAll?'done':'err'; out[5]= okAll?'done':'idle'; out[6]= okAll?'done':'idle'; out[7]= okAll?'done':'idle';
+      const hasReview=Object.keys(jobs).some(k=>/review/i.test(k));
+      out[8]= hasReview ? (okAll?'done':'err') : 'done';
+      out[9]= run.report_ok===false?'err':'done';
+    } else if(total){
+      out[4]='active';
+    }
+    return out;
+  }
+  const doneImpl = jobs.impl?.status==='done';
+  out[0]='done'; out[1]='done'; out[2]= dock.budget?'done':'done'; out[3]= doneImpl?'done':(run.tasks?.stage||dock.stage?'done':'idle');
+  // route should only count as done once implementation started/finished
+  if(!doneImpl) out[3]='idle';
+  const set=(i,v)=>{ out[i]=v; };
+  if(doneImpl){ set(4,'done'); set(5,'done'); }
+  const comp=jobs.compile?.status, test=jobs.test?.status, rev=jobs.review?.status;
+  if(comp==='done') set(6,'done'); else if(comp==='failed') set(6,'err');
+  if(test==='done') set(7,'done'); else if(test==='failed') set(7,'err');
+  if(rev==='done') set(8,'done'); else if(rev==='failed') set(8,'err');
+  const finalNow = dock.final===true;
+  if(finalNow || run.report_ok!==null && run.report_ok!==undefined){
+    set(9, (run.report_ok===false || run.dock?.stopped) ? 'err' : 'done');
+  }
+  // active = first non-done, unless error/final
+  if(!finalNow && out[9]!=='done'){
+    const idx=out.findIndex(v=>v==='idle');
+    if(idx>=0){ out[idx]='active'; }
+  }
+  return out;
+}
+function renderPipeline(){
+  const run=state.run;
+  const st=stageState(run);
+  const pipe=$('#pipe'); pipe.innerHTML='';
+  STAGES.forEach(([k,lbl],i)=>{
+    const d=document.createElement('div'); d.className='step '+(st[i]||'idle');
+    const mark = st[i]==='done'?'✓':(st[i]==='err'?'!':String(i+1).padStart(2,'0'));
+    d.innerHTML=`<span class="num">${mark}</span><span class="lbl">${lbl}</span><span class="bar"></span>`;
+    pipe.appendChild(d);
+  });
+  const cap=$('#run-caption');
+  if(!run){ cap.textContent='尚无运行记录 · 0 次模型调用'; return; }
+  const d=run.dock||{}, t=run.tasks||{};
+  const elapsed = (t.elapsed!==undefined&&t.elapsed!==null)? Number(t.elapsed).toFixed(1)+'s' : '—';
+  const stateTxt = d.final ? (run.report_ok===true?'已完成 · 通过':(run.report_ok===false?'已完成 · 未通过':'已完成')) : (d.paused?'已暂停':'进行中');
+  let capTxt;
+  if(run.workflow || run.tasks?.kind==='workflow'){
+    const vals=Object.values(t.jobs||{}); const total=vals.length, done=vals.filter(j=>j.status==='done').length;
+    capTxt = `${run.id} · ${stateTxt} · 工程分流 ${done}/${total} 任务 · 耗时 ${elapsed}`;
+  } else {
+    capTxt = `${run.id} · ${stateTxt} · 阶段 ${d.done??0}/${d.total??4} · 耗时 ${elapsed}`;
+  }
+  cap.textContent = capTxt;
+}
+
+function agentStateFromRun(run, id){
+  // -> {cls, text, sub}
+  const d=run?.dock||{}, jobs=run?.tasks?.jobs||{}, rows=d.rows||run?.dock?.rows||[];
+  const card=(d.cards||{})[id];
+  if(id==='codex') return {cls:'disabled', text:'策略禁用 · 0 次', sub:'allow_codex=false · max_codex_calls=0'};
+  if(id==='gemini') return {cls:'disabled', text:'未接入 · 0 次', sub:'本通道不存在于 clients.py'};
+  if(!run) return {cls:'', text:'空闲', sub:'等待任务'};
+  const myRows=(d.rows||[]).filter(r=>r.agent===id);
+  if(card && card.pid!==undefined && card.pid!==0){
+    return {cls:'running', text:`工作中 · PID ${card.pid}`, sub:`${card.job||''} · ${card.detail||''} · ${card.seconds||0}s`};
+  }
+  // running also when a piped process is active but pid unknown
+  const jobKey = id==='dsh' ? 'impl' : 'review';
+  if(jobs[jobKey] && jobs[jobKey].status==='running'){
+    return {cls:'running', text:'工作中…', sub:`${card?.detail || (id==='dsh'?'生成代码':'独立审核')}`};
+  }
+  if(myRows.length){
+    const last=myRows[myRows.length-1];
+    if(last.ok===true || (last.kind==='candidate' && id==='dsh')){
+      const tok = last.input!==null&&last.input!==undefined ? `${fmt(last.input)} 入 / ${fmt(last.output)} 出` : '用量未报告';
+      return {cls:'ok', text:`完成 · ${Number(last.seconds||0).toFixed(1)}s`, sub:tok};
+    }
+    const kind=last.kind||'failed';
+    const map={auth:'认证失败',quota:'额度/限流',model:'模型不可用',timeout:'超时',empty:'空响应',process:'进程错误',candidate:'已返回'};
+    return {cls:'fail', text:`失败 · ${map[kind]||kind} · ${Number(last.seconds||0).toFixed(1)}s`, sub: last.input?`${fmt(last.input)} 入 / ${fmt(last.output)} 出`:'用量未知（不计为 0）'};
+  }
+  if(card) return {cls:'running', text:'工作中…', sub: card.detail || card.job || ''};
+  return {cls:'', text:'空闲', sub:'等待任务'};
+}
+function renderAgents(){
+  const wrap=$('#agents'); wrap.innerHTML='';
+  const run=state.run;
+  AGENTS.forEach(a=>{
+    const s=agentStateFromRun(run, a.id);
+    const el=document.createElement('div');
+    el.className=`agent ${s.cls}`; el.dataset.agent=a.id;
+    el.innerHTML=`<div class="a-top"><div class="a-ico">${a.glyph}</div><div class="a-name">${a.name}</div><div class="a-role">${a.role}</div></div>
+      <div class="a-state"><span class="dot ${s.cls==='running'?'live':s.cls==='ok'?'ok':s.cls==='fail'?'bad':''}"></span>${esc(s.text)}</div>
+      <div class="a-sub" title="${esc(s.sub)}">${esc(s.sub)}</div>`;
+    wrap.appendChild(el);
+  });
+  $('#agents-hint').textContent = run ? `运行 ${run.id}` : '等待任务';
+}
+
+function renderBudget(){
+  const el=$('#budget'); const run=state.run;
+  if(!run){ el.innerHTML='<div class="empty">暂无预算记录</div>'; return; }
+  const b=run.dock?.budget || run.tasks?.budget;
+  if(!b || !b.total){ el.innerHTML='<div class="empty">尚无受管调用</div>'; return; }
+  const t=b.total, lim=b.limits||state.boot?.limits?.budget||{};
+  const pct=(x,m)=> m? Math.min(100, Math.round((x||0)/m*100)) : 0;
+  const callsPct=pct(t.calls, lim.max_total_calls), tokPct=pct(t.charged_tokens, lim.max_total_tokens);
+  const rows=['dsh','codebuddy','codex'].map(a=>{
+    const x=(b.by_agent||{})[a]||{calls:0,charged_tokens:0,known_tokens:0,unknown:0};
+    const tokMax = a==='dsh'?lim.max_dsh_tokens:(a==='codebuddy'?lim.max_codebuddy_tokens:lim.max_codex_tokens);
+    const cPct=pct(x.charged_tokens, tokMax);
+    return `<div class="brow"><div class="bn"><span class="dot ${x.calls?(x.unknown?'warn':'ok'):''}"></span>${agentLabel(a)}</div>
+      <div class="track"><div class="fill ${cPct>80?'warn':''}" style="width:${cPct}%"></div></div>
+      <div class="bv">${x.calls} 次 · ${fmt(x.charged_tokens)}${x.unknown?` <span class="unknown-tag">?${x.unknown}</span>`:''}</div></div>`;
+  }).join('');
+  el.innerHTML=`
+    <div class="meter"><div class="m-top"><span>调用次数</span><b>${t.calls} / ${lim.max_total_calls??'—'}</b></div><div class="track"><div class="fill ${callsPct>80?'warn':''}" style="width:${callsPct}%"></div></div></div>
+    <div class="meter"><div class="m-top"><span>Token 记账（含未知预留估算）</span><b>${fmt(t.charged_tokens)} / ${fmt(lim.max_total_tokens)}</b></div><div class="track"><div class="fill ${tokPct>80?'warn':''}" style="width:${tokPct}%"></div></div></div>
+    <div class="budget-rows">${rows}</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:#8b919c;font-size:11.5px">
+      <span>已知输入 <b style="color:#e9edf2">${fmt(t.input)}</b></span>
+      <span>缓存读取 <b style="color:#e9edf2">${fmt(t.cached)}</b></span>
+      <span>输出 <b style="color:#e9edf2">${fmt(t.output)}</b></span>
+      <span>未知用量 <b style="color:#f2b96b">${t.unknown}</b> 次</span>
+    </div>`;
+  $('#budget-hint').textContent = `策略 ${run.dock?.mode||'save'} · Codex 调用 ${(b.codex?.calls)||0} 次`;
+}
+
+function renderLog(){
+  const el=$('#log'); const run=state.run;
+  const lines=[];
+  (state.log||[]).forEach(l=>lines.push(`<span class="t">${esc(l.slice(0,8))}</span>${esc(l.slice(8))}`));
+  (run?.dock?.log||[]).forEach(l=>{
+    const cls=/failed|blocked|error/i.test(l)?'bad':(/done/i.test(l)?'ok':'');
+    lines.push(`<span class="${cls}"><span class="t">dock</span>${esc(l)}</span>`);
+  });
+  el.innerHTML = lines.length? lines.join('\n') : '等待启动…';
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ---------- embedded CLI terminals (read-only live mirror) ---------- */
+async function refreshLive(){
+  try{
+    const q = state.selectedRun ? ('?run='+encodeURIComponent(state.selectedRun)) : '';
+    state.live = await api('/api/live'+q);
+    renderTerms();
+  }catch(e){ /* transient */ }
+}
+function renderTerms(){
+  const wrap = $('#terms'); if(!wrap) return;
+  const live = state.live || {agents:{}};
+  const runId = live.run || state.run?.id || null;
+  const prevScroll = {};
+  wrap.querySelectorAll('.term-body').forEach(el=>{ prevScroll[el.dataset.agent] = {top: el.scrollTop, stick: el.scrollTop + el.clientHeight >= el.scrollHeight - 30}; });
+  wrap.innerHTML = '';
+  TERM_AGENTS.forEach(([id, name])=>{
+    const a = (live.agents||{})[id];
+    let sub = '', body = '', dotCls = '', running = false;
+    if(id === 'codex'){
+      sub = '策略禁用';
+      body = 'allow_codex = false · max_codex_calls = 0\n网关在进程启动前硬拦截，不会启动任何 Codex 进程。';
+    } else if(!a){
+      sub = runId ? '本次运行未调用' : '等待受管调用…';
+      body = runId ? '本次运行没有该 Agent 的受管调用记录。' : '等待 AgentDock 派单…';
+    } else {
+      running = a.status === 'running' || a.status === 'starting';
+      const secs = (a.seconds !== undefined && a.seconds !== null)
+        ? Number(a.seconds).toFixed(1) + 's'
+        : (a.started ? Math.max(0, (Date.now() - Date.parse(a.started)) / 1000).toFixed(1) + 's' : '');
+      const passed = a.ok === true || a.kind === 'candidate';
+      if(running) sub = (a.task||'') + ' · ' + (a.status==='starting'?'启动中':'PID ' + a.pid) + (secs?' · '+secs:'');
+      else sub = (a.task||'') + ' · ' + (passed ? '通过' : '结束·' + (a.kind||'失败')) + (secs?' · '+secs:'');
+      dotCls = running ? 'live' : (passed ? 'ok' : 'bad');
+      const out = (a.progress && a.progress.trim()) ? a.progress : (a.stdout || '');
+      const errText = (a.stderr || '').trim();
+      body = '$ ' + (a.cmd || '') + '\n' + out + (errText ? ((out && !out.endsWith('\n') ? '\n' : '') + '[stderr]\n' + errText) : '');
+      if(!out && !errText) body = '$ ' + (a.cmd || '') + '\n…等待子进程输出…';
+    }
+    const div = document.createElement('div');
+    div.className = 'term' + (running ? ' live' : '');
+    const lines = body.split('\n').map(l => l.startsWith('$ ') ? '<span class="tcmd">' + esc(l) + '</span>' : (l === '[stderr]' || l.startsWith('[stderr]') ? '<span class="terr">' + esc(l) + '</span>' : (body.includes('[stderr]\n') && body.indexOf(l) > body.indexOf('[stderr]') ? '<span class="terr">' + esc(l) + '</span>' : esc(l)))).join('\n');
+    div.innerHTML = `<div class="term-h"><span class="dot ${dotCls}"></span><b>${esc(name)}</b><span class="term-sub" title="${esc(sub)}">${esc(sub)}</span></div><pre class="term-body" data-agent="${id}">${lines}</pre>`;
+    wrap.appendChild(div);
+    const pre = div.querySelector('.term-body');
+    if(pre){
+      const old = prevScroll[id];
+      if(running || !old || old.stick) pre.scrollTop = pre.scrollHeight;
+      else pre.scrollTop = old.top;
+    }
+  });
+}
+
+/* ---------- result / files ---------- */
+function tabsFor(run){
+  const t=[];
+  const files=run.files||[];
+  const has=n=>files.some(f=>f.name===n);
+  files.filter(f=>CODE_EXT.some(e=>f.name.endsWith(e))).forEach(f=>t.push({key:f.name,label:'生成代码 '+(f.name.length>22?f.name.slice(0,20)+'…':f.name)}));
+  if(has('diff.patch')) t.push({key:'diff.patch',label:'diff.patch'});
+  files.filter(f=>/^review.*\.json$/.test(f.name)).forEach(f=>t.push({key:f.name,label:f.name}));
+  if(has('test_output.txt')) t.push({key:'test_output.txt',label:'测试输出'});
+  if(has('compile.log')) t.push({key:'compile.log',label:'编译日志'});
+  if(has('budget_rows.json')) t.push({key:'budget_rows.json',label:'预算明细'});
+  if(run.files?.some(f=>f.name==='report.md')) t.push({key:'report.md',label:'report.md'});
+  return t;
+}
+function renderResult(){
+  const run=state.run;
+  const body=$('#result-body'), empty=$('#result-empty');
+  if(!run || !run.files?.length){
+    body.style.display='none'; empty.style.display='block'; $('#result-hint').textContent=''; return;
+  }
+  body.style.display='block'; empty.style.display='none';
+  const ex=run.extra||{};
+  const rv=ex.review;
+  const vd=$('#verdict');
+  if(rv){
+    const cls = rv.verdict==='pass'?'pass':'fail';
+    vd.innerHTML=`<span class="vb ${cls}">CodeBuddy 审核 · ${esc(rv.verdict)}</span><span class="vs">${esc(rv.summary||'')}</span>`;
+  }else if(run.workflow || run.tasks?.kind==='workflow'){
+    const vals=Object.values(run.tasks?.jobs||{}); const total=vals.length, done=vals.filter(j=>j.status==='done').length;
+    const okAll = total>0 && done===total;
+    vd.innerHTML=`<span class="vb ${okAll?'pass':'fail'}">工程分流 · ${done}/${total} 任务完成</span><span class="vs">${esc(run.tasks?.error|| (okAll?'全部任务通过本地校验；未包含独立审核任务':'部分任务未完成，见报告与日志'))}</span>`;
+  }else{
+    vd.innerHTML=`<span class="vb fail">暂无审核结论</span><span class="vs">${run.tasks?.error? esc(run.tasks.error):'尚未进入审核阶段'}</span>`;
+  }
+  $('#result-hint').textContent = `${run.files.length} 个产物 · ${run.id}`;
+  const tabs=tabsFor(run);
+  if(!state.activeTab || !tabs.some(t=>t.key===state.activeTab) || state.tabRun!==run.id){
+    state.activeTab = tabs[0]?.key || null; state.tabRun=run.id; state.files={};
+  }
+  const bar=$('#tabs'); bar.innerHTML='';
+  tabs.forEach(t=>{
+    const b=document.createElement('button'); b.className='tab'+(state.activeTab===t.key?' active':''); b.textContent=t.label;
+    b.onclick=()=>{ state.activeTab=t.key; loadFile(); renderTabs(tabs); };
+    bar.appendChild(b);
+  });
+  loadFile();
+}
+function renderTabs(tabs){
+  const bar=$('#tabs'); bar.innerHTML='';
+  tabs.forEach(t=>{
+    const b=document.createElement('button'); b.className='tab'+(state.activeTab===t.key?' active':''); b.textContent=t.label;
+    b.onclick=()=>{ state.activeTab=t.key; loadFile(); renderTabs(tabs); };
+    bar.appendChild(b);
+  });
+}
+async function loadFile(){
+  const run=state.run; const name=state.activeTab;
+  const view=$('#fileview');
+  if(!run || !name){ view.textContent=''; return; }
+  const cacheKey=run.id+'|'+name;
+  if(state.files[cacheKey]===undefined){
+    view.textContent='加载中…';
+    const res=await api('/api/file?run='+encodeURIComponent(run.id)+'&name='+encodeURIComponent(name));
+    state.files[cacheKey]=res.ok? res.text : '读取失败：'+(res.error||'');
+  }
+  const text=state.files[cacheKey];
+  const isCode=name.endsWith('.cs')||name.endsWith('.patch')||name.endsWith('.json')||name.endsWith('.log')||name.endsWith('.txt');
+  view.className='codeview'+(isCode?'':' wrap');
+  view.textContent=text;
+}
+
+/* ---------- wiring ---------- */
+$('#btn-preview').onclick=doPreview;
+$('#btn-run').onclick=doRun;
+$('#btn-stop').onclick=doStop;
+$('#btn-new').onclick=()=>{ state.selectedRun=null; state.preview=null; state.activeTab=null; $('#req').value=''; $('#tpl').value=''; $('#preview-slot').innerHTML=''; renderHistory(); refresh(); $('#req').focus(); };
+$('#btn-open').onclick=async()=>{ const r=await api('/api/open',{run:state.run?.id||''}); if(!r.ok) toast(r.error||'打开失败'); };
+$('#btn-copy').onclick=async()=>{ const run=state.run; const name=state.activeTab; if(!run||!name) return; try{ await navigator.clipboard.writeText(state.files[run.id+'|'+name]||''); toast('已复制 '+name); }catch(e){ toast('复制失败'); } };
+document.querySelectorAll('.quick button').forEach(b=>{ b.onclick=()=>{ $('#req').value=b.dataset.q; $('#req').focus(); state.preview=null; $('#preview-slot').innerHTML=''; }; });
+$('#req').addEventListener('keydown',e=>{
+  if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); if(e.shiftKey) doRun(); else doPreview(); }
+});
+$('#tpl').addEventListener('change',()=>{ if($('#req').value.trim()) doPreview(); });
+
+const uq=new URLSearchParams(location.search).get('q');
+bootstrap().then(()=>{ if(uq){ $('#req').value=uq; doPreview(); } startPolling(); });
+</script>
+</body>
+</html>

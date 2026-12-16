@@ -1,0 +1,67 @@
+AgentDock · AgentDock Studio（独立版 · 2026-12-16）
+==================================================
+
+这是从 Desktop\codex\workflow-lab 分离出来的独立工程文件夹，可直接运行。
+
+一、打开图形界面（不用终端）
+  双击本目录的「AgentDock UI.bat」→ 用 Edge 无地址栏窗口打开 AgentDock Studio
+  （本地服务 http://127.0.0.1:8765 ，仅监听本机；关窗口后后台服务仍在，重开窗口可再双击 bat）
+
+二、在 WorkBuddy 里当工具用（MCP）
+  WorkBuddy 连接器管理里启用「agentdock」后：
+  - agentdock_triage 先分诊：general（不归 AgentDock，通用助手直接做）/ template（单文件模板）/ workflow（工程拆解分流）
+  - 工程/大工程 → 多任务分流计划（生成 C# 文件 / Markdown 文档 / HTML 单页 / 独立代码审核），受预算、策略、Codex 硬禁用约束
+  - 现有工程改造 / UI 美化 / 侧边栏 / 动效 / 重构 / 其它技术栈 → agent_edit 全权限模式：CLI 在隔离副本里直接改文件、跑命令、用工具
+  - 产物只在 experiments/ 下的隔离工作区生成，不修改原工程；agent_edit 的差异清单在 runs\<运行目录>\outputs\edit_*.diff.txt
+
+三、命令行入口（可选）
+  dispatch.bat "你的需求"                预览分诊与计划（零模型调用、不花额度）
+  dispatch.bat "你的需求" --run          真正执行（消耗 DSH / CodeBuddy 额度）
+  dispatch.bat --resume-run <运行目录名>  续跑（复用已生成产物，只重跑验收/审核）
+  triage.py "你的需求" [--json]          单独查看分诊结论
+  .venv-ag2\Scripts\python.exe -m unittest discover -p "test_*.py"    # 75 项回归测试
+
+四、目录说明
+  ui\             AgentDock Studio 前端与本地服务（index.html + server.py）
+  mcp\            MCP 工具服务器（给 WorkBuddy 调用）+ 自测 selftest.py
+  triage.py       需求分诊 + 工程任务拆解
+  workflow_runner.py  多任务工程分流执行器（预算/路由/写入校验/编译/重试/报告；agent_edit 只做分发+进度检测+差异验收）
+  m1_runner.py    单文件 C# 受管模板流水线（DSH 生成→编译→单测→CodeBuddy 审核）
+  gateway.py / ledger.py / policy.py  统一模型网关、SQLite 预算账本、三档策略（Codex 强制禁用）
+  templates\      本地任务模板与契约（unity_skill_module / unity_single_cs 可运行）
+  experiments\    隔离工作区（所有写文件只发生在这里的副本中）
+  runs\           运行记录、回执、预算流水、报告
+  reports\        M1 真实实验报告
+  budget.json / routes.json / runtime.json / config.json   预算、路由、策略与运行参数
+  AgentDock.cs/.exe               WPF 侧边栏程序
+  .venv-ag2\      AG2 1.4.2 独立 Python 环境（Python 3.13.14）
+
+五、边界
+  - 全程不调用 Codex / Gemini（网关在进程启动前硬拦截）。
+  - 原 Unity 工程、已发布游戏、EmperorLab 只读，不会被修改。
+  - code_file/doc/html_file 任务：模型输出只作为数据校验后写入。
+  - agent_edit 任务：CLI 全权限在隔离副本内自主执行（可使用工具与命令），插件不限制输出格式、不做内容准入。
+
+六、DSH 模型额度（2026-12-16）
+  DSH 已改为固定走阿里云百炼（DashScope 兼容接口）：profile overlay 见 dsh-bailian.yml，
+  provider=bailian3，model=deepseek-v4.1-flash，apiKeyEnv=BAILIAN3_API_KEY（用户环境变量已存）。
+  不再消耗 DeepSeek 官方额度；调用时自动叠加 --patch dsh-bailian.yml。
+
+七、桌面工作空间与非成果文件清理（2026-12-16）
+  桌面 AgentWorkspaces 下给 DSH / CodeBuddy / Codex / Shared 各建了工作空间：
+    <Agent>\成果\ 只放最终交付物；<Agent>\临时\ 放过程文件，任务结束前必须清空并删空目录。
+  总规则见 <AGENT_WORKSPACES>\README.txt，各代理目录内有 规则.txt。
+  AgentDock 的 workflow_runner 在任务结束会自动清理隔离工作区里的非成果文件（只保留交付物）；
+  所有模型提示词也写明不得留下临时/草稿/日志等非成果文件。
+
+八、角色与模型（2026-12-16 起）
+  CodeBuddy 做开发写代码：--model deepseek-v4.1-flash（原 auto），代码/HTML/文档任务主选 CodeBuddy。
+  DeepSeek DSH 做独立审核：qa_test / audit 角色主选 DSH（百炼 bailian3 / deepseek-v4.1-flash），输出 JSON verdict。
+  路由配置在 routes.json；Codex/Gemini 仍禁用。
+
+九、全权限放开（2026-12-16 起）
+  插件只做三件事：分诊分发任务、记录 PID 与实时输出（live.json / live.text.txt / live.stdout.txt / live.stderr.txt）、
+  文件级快照差异检测；不再要求模型按格式输出、不再以技术栈为由拒绝需求。
+  CLI 参数：DSH --permission-mode danger-full-access --approval-policy never（仍走百炼）；
+  CodeBuddy --tools default --permission-mode bypassPermissions --dangerously-skip-permissions（仍流式）。
+  agent_edit 的隔离副本整体视为成果，不做非成果文件清理；是否合并回原工程由主控助手验收后决定。

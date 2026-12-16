@@ -1,0 +1,10 @@
+{
+  "id": "unity_shader",
+  "name": "Unity Shader 特效（预留）",
+  "kind": "shader",
+  "reserved": true,
+  "description": "预留模板：生成 URP Shader 文件。尚未实现运行器，不参与自动匹配。",
+  "keywords": [],
+  "synonyms": {},
+  "defaults": {}
+}

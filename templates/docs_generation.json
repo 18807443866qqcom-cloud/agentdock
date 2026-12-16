@@ -1,0 +1,10 @@
+{
+  "id": "docs_generation",
+  "name": "开发文档生成（预留）",
+  "kind": "docs",
+  "reserved": true,
+  "description": "预留模板：由 DSH 生成/更新 Markdown 文档。尚未实现运行器，不参与自动匹配。",
+  "keywords": [],
+  "synonyms": {},
+  "defaults": {}
+}

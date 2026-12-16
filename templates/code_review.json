@@ -1,0 +1,10 @@
+{
+  "id": "code_review",
+  "name": "独立代码审核（预留）",
+  "kind": "review",
+  "reserved": true,
+  "description": "预留模板：由 CodeBuddy 对给定文件做只读审核。尚未实现运行器，不参与自动匹配。",
+  "keywords": [],
+  "synonyms": {},
+  "defaults": {}
+}

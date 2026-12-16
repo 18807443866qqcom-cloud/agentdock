@@ -1,0 +1,23 @@
+{
+  "id": "unity_skill_module",
+  "name": "Unity 技能冷却模块（单文件 C#）",
+  "kind": "single_cs",
+  "reserved": false,
+  "description": "为 Unity 工程新增单个纯 C# 逻辑模块（技能冷却计算）：DSH 生成、本地编译与独立单测、CodeBuddy 独立审核。",
+  "keywords": ["技能冷却", "冷却模块", "冷却计算", "冷却", "cooldown", "技能模块", "技能逻辑", "酆都大帝", "大帝", "emperor"],
+  "synonyms": {"cd": ["冷却", "cooldown"], "招式": ["技能"], "skill": ["技能"], "boss": ["大帝"]},
+  "defaults": {
+    "role": "feature_crud",
+    "review_role": "qa_test",
+    "namespace": "PhantomWayfarer",
+    "class_name": "EmperorSkillCooldown",
+    "target_file": "Assets/Scripts/V3/EmperorSkillCooldown.cs",
+    "workspace": "experiments/m1/isolated_project",
+    "harness": "experiments/m1/harness/EmperorSkillCooldownTests.cs",
+    "verify": ["compile", "harness", "review"],
+    "report": "reports/m1_real_development_report.md"
+  },
+  "context": "项目：诡道行者（Unity 2022.3.62f2c1，命名空间 PhantomWayfarer，脚本位于 Assets/Scripts/，C# 9）。现有 Boss 技能冷却以 float 字段实现：SkyEmperor3D 的 _pillarCd=6f、_rainCd=9f、_summonCd=16f、_curseCd=26f，EnemyAI 的 _teleportCd。现有技能系统基于 MonoBehaviour，但本模块只做纯 C# 冷却计算，不依赖 UnityEngine、不接管或替换现有 Boss 技能系统、不修改任何已有脚本。",
+  "spec_file": "specs/emperor_cooldown.md",
+  "fix_rounds": 2
+}

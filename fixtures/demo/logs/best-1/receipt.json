@@ -1,0 +1,32 @@
+{
+  "agent": "codex",
+  "start": "2026-12-15T22:28:12.378+09:00",
+  "end": "2026-12-15T22:28:51.444+09:00",
+  "seconds": 39.066,
+  "code": 0,
+  "flags": [
+    "exec",
+    "--ignore-user-config",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "read-only",
+    "-m",
+    "gpt-6.3-astra",
+    "-c",
+    "model_reasoning_effort=xhigh",
+    "--json",
+    "-"
+  ],
+  "ok": true,
+  "input": 13258,
+  "cached": 9600,
+  "output": 467,
+  "reasoning": 360,
+  "answer": "[{\"budget\":4,\"ids\":\"ce\",\"score\":13,\"tier\":\"N\"},{\"budget\":5,\"ids\":\"ac\",\"score\":16,\"tier\":\"R\"},{\"budget\":6,\"ids\":\"ace\",\"score\":23,\"tier\":\"S\"},{\"budget\":7,\"ids\":\"ace\",\"score\":23,\"tier\":\"S\"},{\"budget\":8,\"ids\":\"acg\",\"score\":24,\"tier\":\"S\"},{\"budget\":9,\"ids\":\"bdf\",\"score\":28,\"tier\":\"S\"}]",
+  "kind": "pass",
+  "model": "gpt-6.3-astra",
+  "effort": "xhigh",
+  "prompt_sha256": "dc232f95e670e7d46fd2abd16534d02948e378174053e47c9cc9775b4a287bb9",
+  "task": "best",
+  "attempt": 1
+}

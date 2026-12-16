@@ -1,0 +1,23 @@
+{
+  "routes": {
+    "architect": ["codex"],
+    "modeling": ["codex"],
+    "algorithm": ["codex"],
+    "frontend_ui": ["codebuddy", "codex"],
+    "refactor": ["codex"],
+    "feature_crud": ["codebuddy", "dsh", "codex"],
+    "qa_test": ["dsh", "codebuddy", "codex"],
+    "docs_config": ["codebuddy", "dsh", "codex"],
+    "log_compress": ["dsh", "codex"],
+    "audit": ["dsh", "codex"],
+    "integration_qa": ["local"],
+    "asset_ops": ["local"]
+  },
+  "downgrade": {
+    "architect": ["codebuddy", "dsh"],
+    "modeling": ["codebuddy", "dsh"],
+    "algorithm": ["codebuddy", "dsh"],
+    "refactor": ["codebuddy", "dsh"],
+    "audit": ["dsh", "codebuddy"]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "agent": "dsh",
+  "start": "2026-12-15T22:22:19.263+09:00",
+  "end": "2026-12-15T22:22:31.348+09:00",
+  "seconds": 12.084,
+  "code": 0,
+  "flags": [
+    "headless",
+    "--patch",
+    "lean.yml",
+    "--json",
+    "--permission-mode",
+    "read-only",
+    "--approval-policy",
+    "never"
+  ],
+  "ok": null,
+  "input": 2306,
+  "cached": 0,
+  "output": 1834,
+  "reasoning": null,
+  "answer": "[{\"name\":\"greedy_trap\",\"tasks\":[{\"id\":\"a\",\"agent\":\"ag1\",\"files\":[\"f1\"],\"priority\":60},{\"id\":\"b\",\"agent\":\"ag2\",\"files\":[\"f2\"],\"priority\":60},{\"id\":\"c\",\"agent\":\"ag3\",\"files\":[\"f1\",\"f2\"],\"priority\":100}],\"limit\":2,\"expected\":[\"a\",\"b\"]},{\"name\":\"file_case_conflict\",\"tasks\":[{\"id\":\"x\",\"agent\":\"ag1\",\"files\":[\"Src/App.py\"],\"priority\":80},{\"id\":\"y\",\"agent\":\"ag2\",\"files\":[\"src/app.py\"],\"priority\":90}],\"limit\":2,\"expected\":[\"y\"]},{\"name\":\"same_agent_id_tie\",\"tasks\":[{\"id\":\"b\",\"agent\":\"ag1\",\"files\":[\"f2\"],\"priority\":50},{\"id\":\"a\",\"agent\":\"ag1\",\"files\":[\"f1\"],\"priority\":50}],\"limit\":1,\"expected\":[\"a\"]},{\"name\":\"count_tie\",\"tasks\":[{\"id\":\"a\",\"agent\":\"ag1\",\"files\":[\"f1\"],\"priority\":10},{\"id\":\"b\",\"agent\":\"ag2\",\"files\":[\"f2\"],\"priority\":10},{\"id\":\"c\",\"agent\":\"ag3\",\"files\":[\"f1\",\"f2\"],\"priority\":20}],\"limit\":2,\"expected\":[\"a\",\"b\"]},{\"name\":\"zero_limit\",\"tasks\":[{\"id\":\"a\",\"agent\":\"ag1\",\"files\":[\"f1\"],\"priority\":100},{\"id\":\"b\",\"agent\":\"ag2\",\"files\":[\"f2\"],\"priority\":50}],\"limit\":0,\"expected\":[]}]",
+  "kind": "candidate"
+}

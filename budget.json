@@ -1,0 +1,14 @@
+{
+  "max_total_calls": 5,
+  "max_total_tokens": 60000,
+  "max_task_tokens": 30000,
+  "max_codex_calls": 0,
+  "max_codex_tokens": 0,
+  "max_dsh_calls": 3,
+  "max_dsh_tokens": 40000,
+  "max_codebuddy_calls": 2,
+  "max_codebuddy_tokens": 40000,
+  "max_retries": 2,
+  "max_runtime_minutes": 25,
+  "max_fix_rounds": 2
+}

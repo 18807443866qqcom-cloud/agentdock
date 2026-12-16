@@ -1,0 +1,22 @@
+{
+  "agent": "dsh",
+  "start": "2026-12-15T22:20:42.972+09:00",
+  "end": "2026-12-15T22:20:53.102+09:00",
+  "seconds": 10.13,
+  "code": 0,
+  "flags": [
+    "headless",
+    "--json",
+    "--permission-mode",
+    "read-only",
+    "--approval-policy",
+    "never"
+  ],
+  "ok": null,
+  "input": 12051,
+  "cached": 6144,
+  "output": 1769,
+  "reasoning": null,
+  "answer": "[{\"name\":\"greedy_trap\",\"tasks\":[{\"id\":\"a\",\"agent\":\"A\",\"files\":[\"x\"],\"priority\":6},{\"id\":\"b\",\"agent\":\"B\",\"files\":[\"y\"],\"priority\":6},{\"id\":\"c\",\"agent\":\"C\",\"files\":[\"x\",\"y\"],\"priority\":10}],\"limit\":2,\"expected\":[\"a\",\"b\"]},{\"name\":\"file_case\",\"tasks\":[{\"id\":\"p\",\"agent\":\"A\",\"files\":[\"Src/App.py\"],\"priority\":10},{\"id\":\"q\",\"agent\":\"B\",\"files\":[\"src/app.PY\"],\"priority\":8}],\"limit\":2,\"expected\":[\"p\"]},{\"name\":\"agent_tie\",\"tasks\":[{\"id\":\"t2\",\"agent\":\"A\",\"files\":[\"f2\"],\"priority\":5},{\"id\":\"t1\",\"agent\":\"A\",\"files\":[\"f1\"],\"priority\":5}],\"limit\":1,\"expected\":[\"t1\"]},{\"name\":\"count_tie\",\"tasks\":[{\"id\":\"d\",\"agent\":\"A\",\"files\":[\"b\",\"c\"],\"priority\":8},{\"id\":\"e\",\"agent\":\"B\",\"files\":[\"b\"],\"priority\":4},{\"id\":\"f\",\"agent\":\"C\",\"files\":[\"c\"],\"priority\":4}],\"limit\":2,\"expected\":[\"e\",\"f\"]},{\"name\":\"zero_limit\",\"tasks\":[{\"id\":\"a\",\"agent\":\"A\",\"files\":[\"x\"],\"priority\":1},{\"id\":\"b\",\"agent\":\"B\",\"files\":[\"y\"],\"priority\":2}],\"limit\":0,\"expected\":[]}]",
+  "kind": "candidate"
+}

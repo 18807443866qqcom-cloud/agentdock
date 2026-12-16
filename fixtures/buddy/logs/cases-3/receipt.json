@@ -1,0 +1,28 @@
+{
+  "agent": "codebuddy",
+  "start": "2026-12-15T22:25:27.235+09:00",
+  "end": "2026-12-15T22:25:51.986+09:00",
+  "seconds": 24.751,
+  "code": 0,
+  "flags": [
+    "<USER_HOME>\\AppData\\Roaming\\npm\\node_modules\\@tencent-ai\\codebuddy-code\\bin\\codebuddy",
+    "-p",
+    "--output-format",
+    "json",
+    "--model",
+    "auto",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--strict-mcp-config",
+    "--permission-mode",
+    "dontAsk"
+  ],
+  "ok": null,
+  "input": 7134,
+  "cached": 0,
+  "output": 2611,
+  "reasoning": null,
+  "answer": "[\n  {\n    \"name\": \"greedy_trap\",\n    \"tasks\": [\n      {\"id\": \"A\", \"agent\": \"x\", \"files\": [\"f\"], \"priority\": 100},\n      {\"id\": \"B\", \"agent\": \"x\", \"files\": [\"g\"], \"priority\": 60},\n      {\"id\": \"C\", \"agent\": \"z\", \"files\": [\"f\"], \"priority\": 60}\n    ],\n    \"limit\": 2,\n    \"expected\": [\"B\", \"C\"]\n  },\n  {\n    \"name\": \"file_case_conflict\",\n    \"tasks\": [\n      {\"id\": \"A\", \"agent\": \"a\", \"files\": [\"Src/File.txt\"], \"priority\": 50},\n      {\"id\": \"B\", \"agent\": \"b\", \"files\": [\"src/file.TXT\"], \"priority\": 40}\n    ],\n    \"limit\": 2,\n    \"expected\": [\"A\"]\n  },\n  {\n    \"name\": \"agent_tie_id\",\n    \"tasks\": [\n      {\"id\": \"B\", \"agent\": \"a\", \"files\": [], \"priority\": 50},\n      {\"id\": \"A\", \"agent\": \"a\", \"files\": [], \"priority\": 50}\n    ],\n    \"limit\": 2,\n    \"expected\": [\"A\"]\n  },\n  {\n    \"name\": \"count_tiebreak\",\n    \"tasks\": [\n      {\"id\": \"A\", \"agent\": \"x\", \"files\": [\"f\"], \"priority\": 60},\n      {\"id\": \"B\", \"agent\": \"x\", \"files\": [\"g\"], \"priority\": 30},\n      {\"id\": \"C\", \"agent\": \"z\", \"files\": [\"f\"], \"priority\": 30}\n    ],\n    \"limit\": 2,\n    \"expected\": [\"B\", \"C\"]\n  },\n  {\n    \"name\": \"zero_limit\",\n    \"tasks\": [\n      {\"id\": \"A\", \"agent\": \"a\", \"files\": [], \"priority\": 100}\n    ],\n    \"limit\": 0,\n    \"expected\": []\n  }\n]",
+  "kind": "candidate"
+}

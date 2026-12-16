@@ -1,0 +1,14 @@
+{
+  "name": "装备搭配与稀有度验收",
+  "context": "只返回紧凑 JSON，不使用工具，不输出解释。装备字段依次为 id、槽位、成本、基础分、套装。原始表为 a,h,2,5,R | b,h,3,7,B | c,c,3,8,R | d,c,4,9,B | e,r,1,2,R | f,r,2,4,B | g,r,3,8,G | i,h,1,1,G | j,c,2,5,G。同套装恰好两件时一次加3分，三件时总共加8分。总分低于15为N，15到22为R，23及以上为S。",
+  "tasks": [
+    {"id":"best","role":"algorithm","priority":9,"depends_on":[],"check":"optimizer",
+     "prompt":"为预算上限分别为4、5、6、7、8、9的玩家求精确最优解。每槽最多一件，可以空槽，最大化总分；同分选总成本最低的，再同分取按id升序拼接的字符串字典序最小的。按预算升序返回数组，每项仅含 budget、ids（拼接字符串）、score、tier。"},
+    {"id":"items","role":"docs_config","priority":6,"depends_on":[],"check":"catalog",
+     "prompt":"将原始表按原顺序转换为JSON数组，每项仅含 id、slot、cost、points、set，成本和基础分用整数。"},
+    {"id":"boundary","role":"qa_test","priority":7,"depends_on":[],"check":"boundary",
+     "prompt":"为两个稀有度阈值分别生成前一分、恰好阈值、后一分的边界测试向量。按分数升序返回六项数组，每项仅含 score 整数、tier 字符串。"},
+    {"id":"accept","role":"integration_qa","priority":5,"depends_on":["items","best","boundary"],"check":"integration"},
+    {"id":"delivery","role":"asset_ops","priority":3,"depends_on":["accept"],"check":"zip"}
+  ]
+}

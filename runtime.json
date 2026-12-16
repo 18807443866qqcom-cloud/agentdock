@@ -1,0 +1,8 @@
+{
+  "mode": "save",
+  "allow_codex": false,
+  "require_codex_approval": true,
+  "max_codex_calls": 0,
+  "max_agent_retries": 2,
+  "allow_automatic_fallback": true
+}

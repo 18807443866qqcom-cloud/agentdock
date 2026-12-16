@@ -1,0 +1,22 @@
+{
+  "agent": "dsh",
+  "start": "2026-12-15T22:19:58.950+09:00",
+  "end": "2026-12-15T22:20:08.126+09:00",
+  "seconds": 9.175,
+  "code": 0,
+  "flags": [
+    "headless",
+    "--json",
+    "--permission-mode",
+    "read-only",
+    "--approval-policy",
+    "never"
+  ],
+  "ok": null,
+  "input": 12032,
+  "cached": 6144,
+  "output": 1536,
+  "reasoning": null,
+  "answer": "def summarize(rows):\n    result = {}\n    token_columns = (\"input\", \"cached\", \"output\", \"reasoning\")\n    for row in rows:\n        agent = row[\"agent\"]\n        stats = result.get(agent)\n        if stats is None:\n            stats = {\n                \"calls\": 0,\n                \"ok\": 0,\n                \"seconds\": 0.0,\n                \"input\": 0,\n                \"cached\": 0,\n                \"output\": 0,\n                \"reasoning\": 0,\n            }\n            result[agent] = stats\n        stats[\"calls\"] += 1\n        if row[\"ok\"]:\n            stats[\"ok\"] += 1\n        stats[\"seconds\"] += row[\"seconds\"]\n        for column in token_columns:\n            value = row.get(column)\n            if value is None:\n                stats[column] = None\n            elif stats[column] is not None:\n                stats[column] += value\n    for stats in result.values():\n        stats[\"seconds\"] = round(stats[\"seconds\"], 3)\n        if stats[\"input\"] is None or stats[\"output\"] is None:\n            stats[\"total\"] = None\n        else:\n            stats[\"total\"] = stats[\"input\"] + stats[\"output\"]\n    return result",
+  "kind": "candidate"
+}

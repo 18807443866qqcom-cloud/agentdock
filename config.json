@@ -1,0 +1,8 @@
+{
+  "parallel": 3,
+  "timeout": 300,
+  "lean_dsh": true,
+  "effort": "medium",
+  "engine": "python",
+  "call_hard_timeout": 900
+}
